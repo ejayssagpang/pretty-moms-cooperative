@@ -1,0 +1,10 @@
+import {DatabaseSync} from 'node:sqlite';
+import {mkdirSync,existsSync} from 'node:fs';
+import {resolve,dirname} from 'node:path';
+const source=resolve(process.env.DATA_DIR||resolve(import.meta.dirname,'data'),'pretty-moms.sqlite');
+if(!existsSync(source))throw Error('No database exists yet. Start Pretty Moms and create your administrator account first.');
+const destination=resolve(process.argv[2]||resolve(import.meta.dirname,'backups',`pretty-moms-${new Date().toISOString().replaceAll(':','-')}.sqlite`));
+if(existsSync(destination))throw Error('Choose a new backup filename; existing files are never overwritten.');
+mkdirSync(dirname(destination),{recursive:true});
+const db=new DatabaseSync(source);db.prepare('VACUUM INTO ?').run(destination);db.close();
+console.log('Database snapshot saved to '+destination);

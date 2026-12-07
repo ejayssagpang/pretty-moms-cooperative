@@ -1,0 +1,26 @@
+# Hosting configuration for review. Creating paid resources requires approval.
+services:
+  - type: web
+    name: pretty-moms-cooperative
+    runtime: node
+    region: singapore
+    plan: 0.5c-512mb
+    buildCommand: npm test
+    startCommand: node server.mjs
+    autoDeployTrigger: 'off'
+    healthCheckPath: /health
+    disk:
+      name: cooperative-records
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: SKIP_INSTALL_DEPS
+        value: "true"
+      - key: HOST
+        value: 0.0.0.0
+      - key: DATA_DIR
+        value: /var/data
+      - key: SETUP_TOKEN
+        generateValue: true
